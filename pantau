@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Layar Pantau Lokasi</title>
+    <link rel="stylesheet" href="https://unpkg.com" />
+    <style>#map { height: 400px; width: 100%; margin-top: 15px; }</style>
+</head>
+<body style="font-family: sans-serif; padding: 20px;">
+    <h3>Pantauan Posisi HP</h3>
+    <p id="info">Menunggu data dari HP...</p>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com"></script>
+    <script>
+        // GANTI DENGAN URL FIREBASE YANG SAMA
+        const firebaseURL = "URL_DATABASE_ANDA/lokasi.json";
+        
+        const map = L.map('map').setView([-2.5, 118], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+        let marker = null;
+
+        // Cek pembaruan lokasi setiap 3 detik
+        setInterval(() => {
+            fetch(firebaseURL)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.lat && data.lng) {
+                        document.getElementById("info").textContent = 
+                            `Koordinat: ${data.lat}, ${data.lng} | Update: ${data.waktu}`;
+                        
+                        map.setView([data.lat, data.lng], 16);
+                        if (!marker) {
+                            marker = L.marker([data.lat, data.lng]).addTo(map);
+                        } else {
+                            marker.setLatLng([data.lat, data.lng]);
+                        }
+                    }
+                });
+        }, 3000);
+    </script>
+</body>
+</html>
